@@ -3,10 +3,10 @@
 # This file SHOULD be committed to source control
 
 [published.devnet]
-chain-id = "227014d4"
-published-at = "0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a"
-original-id = "0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a"
+chain-id = "3ba69514"
+published-at = "0x54fe55245fdde4bc4f675d7f4574ce6f6db601e1ccb483dfcc7859bfe85eb170"
+original-id = "0x54fe55245fdde4bc4f675d7f4574ce6f6db601e1ccb483dfcc7859bfe85eb170"
 version = 1
 toolchain-version = "1.84.0"
 build-config = { flavor = "sui", edition = "2024" }
-upgrade-capability = "0xcb86002bf9aecbb5dfc983bf97ada24c3ce1cfa116c530be6169e5ccaa677e1e"
+upgrade-capability = "0xe91fb55c8d52bcf3d379833f127147814ebb3ec4e3faab607c004b7894d9caa9"

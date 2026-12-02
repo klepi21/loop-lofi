@@ -6,4 +6,4 @@ license = "MIT"
 [dependencies]
 
 [environments]
-devnet = "227014d4"
+devnet = "3ba69514"

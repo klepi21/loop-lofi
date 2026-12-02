@@ -33,6 +33,29 @@ setInterval(() => { if (!dirty) return; dirty = false; try { writeFileSync(DATA,
 const logIt = (k, o) => { D.log.unshift(Object.assign({ t: Date.now(), k }, o)); D.log.length = Math.min(D.log.length, 200); save(); };
 const weekKey = () => { const d = new Date(); const day = (d.getUTCDay() + 6) % 7; d.setUTCDate(d.getUTCDate() - day); return d.toISOString().slice(0, 10); };
 
+// After a devnet wipe the watchdog republishes and restarts us with a new package id. Tournaments and pending
+// results from the old chain are gone, so forget them and open a fresh funded cup so the game keeps working.
+const AUTO_CUP = process.env.LOOP_AUTO_CUP !== '0';
+if (D.pkg !== P) {
+  const had = D.tours.length;
+  D.tours = []; D.pending = {}; D.pkg = P; D.needCup = AUTO_CUP; logIt('new chain', { pkg: P, dropped: had }); save();
+}
+async function ensureCup() {
+  if (!D.needCup || !admin || !game) return;
+  try {
+    const name = 'LOOP Launch Cup', starts = Date.now(), ends = Date.now() + 14 * 86400e3;
+    const tx = new Transaction(); tx.moveCall({ target: `${P}::tournament::create`, arguments: [tx.object(CFG.adminCapId), tx.pure.string(name), tx.pure.u64(starts), tx.pure.u64(ends)] });
+    const t = await run(tx, admin); const id = t.effects.changedObjects.filter((o) => o.idOperation === 'Created').map((o) => o.objectId).find((oid) => (t.objectTypes?.[oid] || '').includes('::tournament::Tournament'));
+    D.tours.unshift({ id, name, t: Date.now() }); D.needCup = false; logIt('create', { id, name, digest: t.digest }); save();
+    const bal = BigInt((await client.getBalance({ owner: game.toSuiAddress() })).balance.balance);
+    if (bal > 4_000_000_000n) { // keep at least ~2 SUI for sponsoring gas
+      const ftx = new Transaction(); ftx.moveCall({ target: `${P}::tournament::fund`, arguments: [ftx.object(id), coinWithBalance({ balance: 2_000_000_000n })] });
+      const f = await run(ftx, game); logIt('fund', { tour: id, sui: 2, digest: f.digest });
+    }
+  } catch (e) { console.error('auto cup failed, retrying in 10 min:', e.message); setTimeout(ensureCup, 600e3); }
+}
+setTimeout(ensureCup, 15e3);
+
 const isAddr = (a) => typeof a === 'string' && /^0x[0-9a-f]{64}$/.test(a);
 
 /* ---------- online results: the room tells us what each signed in player did ---------- */
@@ -148,7 +171,7 @@ async function tourInfo(id) {
 export async function tournaments() { const out = []; for (const t of D.tours.slice(0, 12)) { try { out.push(await tourInfo(t.id)); } catch (e) {} } return out; }
 export function leaderboard() { return Object.entries(D.scores).map(([addr, s]) => Object.assign({ addr }, s)).sort((a, b) => b.xp - a.xp).slice(0, 50); }
 export async function epoch() { const r = await client.getCurrentSystemState(); return { epoch: String(r.systemState.epoch) }; }
-export function config() { return { network: 'devnet', packageId: P, registryId: CFG.registryId, googleClientId: GCID, prover: 'https://prover-dev.mystenlabs.com/v1', rpc: CFG.rpc, walrusPublisher: 'https://publisher.walrus-testnet.walrus.space', walrusAggregator: 'https://aggregator.walrus-testnet.walrus.space' }; }
+export function config() { return { network: 'devnet', chainId: CFG.chainId, publishedAt: CFG.publishedAt, packageId: P, registryId: CFG.registryId, googleClientId: GCID, prover: 'https://prover-dev.mystenlabs.com/v1', rpc: CFG.rpc, walrusPublisher: 'https://publisher.walrus-testnet.walrus.space', walrusAggregator: 'https://aggregator.walrus-testnet.walrus.space' }; }
 
 /* ---------- admin: token gated ---------- */
 const ADMIN_EMAIL = (process.env.LOOP_ADMIN_EMAIL || '').toLowerCase();

@@ -7,14 +7,14 @@
 **Chill vibes. Cold hits.**<br/>
 A free yeti snowball battle high in the Himalayas, where your yeti is a Sui NFT that keeps its own stats.
 
-[![Sui devnet](https://img.shields.io/badge/Sui-devnet-4DA2FF?style=for-the-badge)](https://suiscan.xyz/devnet/object/0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a)
+[![Sui devnet](https://img.shields.io/badge/Sui-devnet-4DA2FF?style=for-the-badge)](#the-move-package)
 [![zkLogin](https://img.shields.io/badge/zkLogin-Google-0B1F44?style=for-the-badge)](#on-sui)
 [![Walrus](https://img.shields.io/badge/Walrus-testnet-6FC3DF?style=for-the-badge)](#on-sui)
 [![Move](https://img.shields.io/badge/Move-3_modules-1E3A8A?style=for-the-badge)](#the-move-package)
 [![WebGL2](https://img.shields.io/badge/WebGL2-no_engine-990000?style=for-the-badge)](#tech-stack)
 [![Hackathon CLAY](https://img.shields.io/badge/Hackathon-CLAY-78C8FF?style=for-the-badge)](#credits)
 
-### [Play now](https://loop-lofi.vercel.app/game) &nbsp;&nbsp;|&nbsp;&nbsp; [Landing](https://loop-lofi.vercel.app) &nbsp;&nbsp;|&nbsp;&nbsp; [Package on Suiscan](https://suiscan.xyz/devnet/object/0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a)
+### [Play now](https://loop-lofi.vercel.app/game) &nbsp;&nbsp;|&nbsp;&nbsp; [Landing](https://loop-lofi.vercel.app) &nbsp;&nbsp;|&nbsp;&nbsp; [Live package id](https://loop-lofi.vercel.app/admin/)
 
 Demo video: coming soon
 
@@ -161,12 +161,12 @@ sequenceDiagram
 
 Package `lofi_loop` on Sui devnet (`loop` is a reserved word in Move):
 
-| | id |
-|---|---|
-| packageId | [`0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a`](https://suiscan.xyz/devnet/object/0xcf6bea687cb7c47f0cf5e27df27f2b849223bec37a9fe91b23e2f310029b1e9a) |
-| registryId | [`0x3821ca55c4b224abbce059c22299ce6fcd2325229381e234b9caf4d5454cd1be`](https://suiscan.xyz/devnet/object/0x3821ca55c4b224abbce059c22299ce6fcd2325229381e234b9caf4d5454cd1be) |
+**Live package id:** Sui devnet is wiped about every two weeks, and LOOP republishes itself automatically after each wipe, so the package id changes. The current ids are always here:
 
-All public IDs live in [`sui.config.json`](sui.config.json). The full module reference is in [`move/README.md`](move/README.md).
+- [loop-lofi.vercel.app/admin](https://loop-lofi.vercel.app/admin/) shows the live package with a Suiscan link, no sign in needed
+- [the server config endpoint](https://43-165-5-114.sslip.io/loop/sui/config) returns them as JSON
+
+The ids in [`sui.config.json`](sui.config.json) in this repo are from the last manual publish and can be behind the live ones. The full module reference is in [`move/README.md`](move/README.md).
 
 | Module | Main entry functions | What it does |
 |---|---|---|
@@ -209,7 +209,8 @@ python3 -m http.server 8766
 ```
 
 - **Online server:** `server/` runs the same `index.html` in Node (`server.js`, `room_ctx.js`, `sui.mjs`). Secrets come from environment variables, never from the repo.
-- **Move:** see [`move/README.md`](move/README.md). Devnet is wiped about every two weeks, so after a reset run:
+- **Devnet watchdog:** `tools/chain/watchdog.sh` runs on the server every 15 minutes. When the devnet chain id changes it republishes the package, swaps in the new config and restarts the game server, which then opens and funds a fresh tournament on its own. It also keeps the sponsor wallet topped up from the faucet.
+- **Move:** see [`move/README.md`](move/README.md). To republish by hand:
 
 ```bash
 cd move/scripts
@@ -233,7 +234,7 @@ Keys live in a gitignored `.secrets/` folder and in server environment variables
 ```
 index.html        the whole game (WebGL2, UI, bots, netcode)
 sui.js            browser wallet: zkLogin, guest wallet, NFT and tournament calls
-sui.config.json   public IDs of the devnet deployment
+sui.config.json   IDs of the last devnet publish (live ones: /sui/config)
 server/           Node game server: rooms, sponsor, match signer, zkLogin salt, admin API
 move/             Move package (yeti, tournament, clip), tests and publish scripts
 landing/          landing page
